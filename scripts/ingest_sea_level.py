@@ -179,6 +179,14 @@ def build_sea_level_collection():
             title="Pierce et al. (2018). Climate, Drought, and Sea Level Rise Scenarios for the Fourth California Climate Assessment. CEC Publication CCCA4-CEC-2018-006.",
         )
     )
+    collection.add_link(
+        pystac.Link(
+            rel="related",
+            target="https://www.energy.ca.gov/sites/default/files/2024-09/06_HourlySeaLevelProjections_DataJustificationMemo_Iacobellis_Adopted_v2_ada.pdf",
+            media_type="application/pdf",
+            title="Cayan et al. (2023, updated 2024). Data Adoption Justification Memo (for California's Fifth Climate Change Assessment): Hourly Sea Level Projections from CMIP6 climate and weather.",
+        )
+    )
 
     collection.add_asset(
         "thumbnail",
