@@ -170,6 +170,11 @@ def build_wrf_ucla_collection():
         variable_id = parsed["variable_id"]
         grid_label = parsed["grid_label"]
 
+        # "all" stores are UCLA's raw multi-variable WRF output (T2, PSFC, ...),
+        # some for models we don't publish. Only per-variable stores are cataloged.
+        if variable_id == "all":
+            continue
+
         seen_variables.add(variable_id)
         item_id = f"wrf-ucla-{source_id}-{experiment_id}-{table_id}-{variable_id}-{grid_label}"
 
