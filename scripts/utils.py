@@ -126,9 +126,11 @@ def build_summaries(items):
         for key, value in item.properties.items():
             if key in SUMMARY_SKIP_PROPERTIES or value is None:
                 continue
-            if isinstance(value, (dict, list)):
+            if isinstance(value, dict):
                 continue
-            values.setdefault(key, set()).add(value)
+            # A list property (e.g. loca2-county's variable_id) contributes each element
+            elements = value if isinstance(value, list) else [value]
+            values.setdefault(key, set()).update(elements)
 
     # pystac drops lists of maxcount or more values when serializing (default 25)
     return pystac.Summaries(

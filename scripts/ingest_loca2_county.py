@@ -196,6 +196,9 @@ def build_loca2_county_collection():
                 "cmip6:experiment_id": scenario,
                 "cmip6:member_id": member_id,
                 "cmip6:table_id": frequency,
+                # Variables are asset keys; also list them so they can be
+                # searched and appear in the collection summaries.
+                "variable_id": sorted(variables),
                 "county_code": county_code,
                 "county_name": countyname,
                 "start_datetime": datetime(1950, 1, 1, tzinfo=timezone.utc).isoformat(),
