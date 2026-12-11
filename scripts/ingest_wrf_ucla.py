@@ -117,7 +117,13 @@ def build_wrf_ucla_collection():
             "caladapt:spatial_type": "grid",
             "caladapt:source": "wrf",
         },
-        description="Dynamically downscaled climate projections for California using the Weather Research & Forecasting Model (WRF).",
+        description=(
+            "Dynamically downscaled climate projections for California using the "
+            "Weather Research & Forecasting Model (WRF). Includes hourly, daily and "
+            "monthly data from 8 CMIP6 models at 45 km, 9 km (WECC region) and 3 km "
+            "(California) resolution for 1980–2100, mostly under SSP3-7.0, plus a "
+            "WRF-ERA5 historical reanalysis."
+        ),
         license=CALADAPT_DATA_LICENSE,
         providers=[
             pystac.Provider(
