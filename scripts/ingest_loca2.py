@@ -119,8 +119,8 @@ def build_loca2_gridded_collection():
         },
         description=(
             "Hybrid-statistically downscaled climate projections for California "
-            "produced by UCSD using the Localized Constructed Analogs version 2 "
-            "(LOCA2) method. Includes daily, monthly and annual maximum data from 15 "
+            "using the Localized Constructed Analogs version 2 (LOCA2) method. "
+            "Includes daily, monthly and annual maximum data from 15 "
             "bias-corrected CMIP6 models at 3 km resolution, covering 1950–2100 "
             "under historical, SSP2-4.5, SSP3-7.0 and SSP5-8.5 scenarios."
         ),
