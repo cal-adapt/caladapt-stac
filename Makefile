@@ -20,18 +20,22 @@ clim-prof:
 	uv run python -m scripts.register_queryables --collection standard-year
 	uv run python -m scripts.register_queryables --collection xmy-persist
 	uv run python -m scripts.register_queryables --collection xmy-shock
+	$(MAKE) invalidate-search-cache
 
 loca2-county:
 	uv run python -m scripts.ingest_loca2_county
 	uv run python -m scripts.register_queryables --collection loca2-county
+	$(MAKE) invalidate-search-cache
 
 loca2:
 	uv run python -m scripts.ingest_loca2
 	uv run python -m scripts.register_queryables --collection loca2
+	$(MAKE) invalidate-search-cache
 
 wrf-ucla:
 	uv run python -m scripts.ingest_wrf_ucla
 	uv run python -m scripts.register_queryables --collection wrf-ucla
+	$(MAKE) invalidate-search-cache
 
 # CloudFront distribution fronting stac.cal-adapt.org. Its cache policy
 # (CachingOptimizedQueryParams) caches /search responses for up to 7 days
@@ -40,10 +44,8 @@ wrf-ucla:
 # gotten cached as empty) leaves that exact query stuck returning nothing
 # until this is invalidated. /collections responses are cached the same way,
 # so re-ingested collection metadata (titles, keywords) stays stale without
-# invalidating them too. Only wired into the ingest targets that back a
-# live web tool doing on-demand STAC searches (extreme heat, hdd/cdd,
-# heat wave frequency/length, extreme heat season) -- not the other
-# collections, which aren't queried this way.
+# invalidating them too. Every ingest target runs this at the end, so
+# STAC Browser and the website see changes right away.
 STAC_CLOUDFRONT_DISTRIBUTION_ID := E2ON6INEGWTHQ1
 
 invalidate-search-cache:
@@ -85,14 +87,17 @@ ehs-metrics-mm-boundary-csv:
 wrf-derived-vars:
 	uv run python -m scripts.ingest_wrf_derived_vars
 	uv run python -m scripts.register_queryables --collection wrf-derived-vars
+	$(MAKE) invalidate-search-cache
 
 wrf-climate-metrics-map:
 	uv run python -m scripts.ingest_wrf_climate_metrics_map
 	uv run python -m scripts.register_queryables --collection wrf-climate-metrics-map
+	$(MAKE) invalidate-search-cache
 
 hadisd:
 	uv run python -m scripts.ingest_hadisd
 	uv run python -m scripts.register_queryables --collection hadisd
+	$(MAKE) invalidate-search-cache
 
 hdp:
 	uv run python -m scripts.ingest_hdp
@@ -103,14 +108,17 @@ ren:
 	uv run python -m scripts.ingest_ren
 	uv run python -m scripts.register_queryables --collection pv-generation
 	uv run python -m scripts.register_queryables --collection wind-generation
+	$(MAKE) invalidate-search-cache
 
 sup3rcc:
 	uv run python -m scripts.ingest_sup3rcc
 	uv run python -m scripts.register_queryables --collection sup3rcc
+	$(MAKE) invalidate-search-cache
 
 slr:
 	uv run python -m scripts.ingest_sea_level
 	uv run python -m scripts.register_queryables --collection sea-level-projections
+	$(MAKE) invalidate-search-cache
 
 geometries:
 	uv run python -m scripts.generate_geometries
