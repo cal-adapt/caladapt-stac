@@ -28,7 +28,7 @@ Client → CloudFront (stac.cal-adapt.org) → API Gateway → Lambda (stac-fast
 
 **CloudFront:** Caches API responses at `https://stac.cal-adapt.org` (distribution `E2ON6INEGWTHQ1`). It isn't defined in `template.yaml`; it was set up in the AWS console. Two custom policies control caching:
 
-- **Cache policy `CachingOptimizedQueryParams`:** how long CloudFront keeps responses. The API sends no cache header, so CloudFront uses the default of 7 days (minimum 1 day). Each query string and `Origin` header gets its own cached copy. Only GET and HEAD are cached, so POST searches always reach the API. After an ingest, `make invalidate-search-cache` clears `/collections*` and `/search*`.
+- **Cache policy `CachingOptimizedQueryParams`:** how long CloudFront keeps responses. The API sends no cache header, so CloudFront uses the default of 7 days (minimum 1 day). Each query string and `Origin` header gets its own cached copy. Only GET and HEAD are cached, so POST searches always reach the API. Every ingest target ends with `make invalidate-search-cache`, which clears `/collections*` and `/search*`.
 - **Response headers policy `CacheControl`:** adds `Cache-Control: max-age=300` to responses, which tells browsers to reuse a response for 5 minutes. An invalidation can't clear browser caches, so this keeps the delay after an ingest short. Only this distribution uses the policy.
 
 **API Gateway:** Public HTTPS endpoint. Forwards requests to Lambda and returns responses.
