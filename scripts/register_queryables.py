@@ -50,31 +50,59 @@ def get_collection_property_keys(conn):
         return result
 
 
-def get_distinct_values(conn, collection_id, key):
-    """Return sorted list of distinct values for a property, or None if too many."""
+def is_list_property(conn, collection_id, key):
+    """Return True if the property holds a list (e.g. loca2-county's variable_id)."""
     with conn.cursor() as cur:
         cur.execute(
             """
-            SELECT COUNT(DISTINCT i.content->'properties'->>%s)
+            SELECT bool_and(jsonb_typeof(i.content->'properties'->%s) = 'array')
             FROM pgstac.items i
             WHERE i.collection = %s
-        """,
-            (key, collection_id),
-        )
-        count = cur.fetchone()[0]
-        if count > MAX_ENUM_VALUES:
-            return None
-        cur.execute(
-            """
-            SELECT DISTINCT i.content->'properties'->>%s AS val
-            FROM pgstac.items i
-            WHERE i.collection = %s
-              AND i.content->'properties'->>%s IS NOT NULL
-            ORDER BY val
+              AND i.content->'properties' ? %s
         """,
             (key, collection_id, key),
         )
-        return [row[0] for row in cur.fetchall()]
+        return bool(cur.fetchone()[0])
+
+
+def get_distinct_values(conn, collection_id, key, is_list=False):
+    """Return sorted list of distinct values for a property, or None if too many.
+
+    For a list property, the values are the distinct list elements.
+    """
+    if is_list:
+        value_sql = "jsonb_array_elements_text(i.content->'properties'->%s)"
+    else:
+        value_sql = "i.content->'properties'->>%s"
+    with conn.cursor() as cur:
+        cur.execute(
+            f"""
+            SELECT DISTINCT val FROM (
+                SELECT {value_sql} AS val
+                FROM pgstac.items i
+                WHERE i.collection = %s
+            ) v
+            WHERE val IS NOT NULL
+            ORDER BY val
+        """,
+            (key, collection_id),
+        )
+        values = [row[0] for row in cur.fetchall()]
+    if len(values) > MAX_ENUM_VALUES:
+        return None
+    return values
+
+
+def queryable_schema(values, is_list=False):
+    """JSON schema for a queryable: a string, with an enum when the values are known.
+
+    A list property is an array of those strings, so clients filter it with
+    A_CONTAINS rather than "=".
+    """
+    schema = {"type": "string", "enum": values} if values else {"type": "string"}
+    if is_list:
+        return {"type": "array", "items": schema}
+    return schema
 
 
 def clear_queryables(conn, collection_id=None):
@@ -98,11 +126,9 @@ def register_queryables(conn, collection_keys):
         for collection_id, keys in collection_keys.items():
             filtered = [k for k in keys if k not in BUILTIN_PROPERTIES]
             for key in filtered:
-                values = get_distinct_values(conn, collection_id, key)
-                if values:
-                    schema = {"type": "string", "enum": values}
-                else:
-                    schema = {"type": "string"}
+                is_list = is_list_property(conn, collection_id, key)
+                values = get_distinct_values(conn, collection_id, key, is_list)
+                schema = queryable_schema(values, is_list)
                 cur.execute(
                     """
                     INSERT INTO queryables (name, collection_ids, definition)
