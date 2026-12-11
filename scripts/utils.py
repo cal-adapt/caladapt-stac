@@ -89,6 +89,56 @@ def list_keys(prefix, bucket):
             yield obj["Key"], obj["Size"]
 
 
+# Item properties never worth summarizing: dates, coordinates and file sizes are
+# per-item values, and the collection extent already covers the date/space range.
+SUMMARY_SKIP_PROPERTIES = {
+    "datetime",
+    "start_datetime",
+    "end_datetime",
+    "created",
+    "updated",
+    "title",
+    "lat",
+    "lon",
+    "file:size",
+}
+
+# Properties with more distinct values than this (station IDs, county codes,
+# elevations) are per-item identifiers, not useful as a summary list.
+MAX_SUMMARY_VALUES = 100
+
+
+def build_summaries(items):
+    """
+    Build a collection's summaries: the distinct values of each categorical
+    item property, e.g. {"cmip6:source_id": ["ec-earth3", "miroc6", ...]}.
+
+    Parameters
+    ----------
+    items : list of pystac.Item
+
+    Returns
+    -------
+    pystac.Summaries
+    """
+    values = {}
+    for item in items:
+        for key, value in item.properties.items():
+            if key in SUMMARY_SKIP_PROPERTIES or value is None:
+                continue
+            if isinstance(value, dict):
+                continue
+            # A list property (e.g. loca2-county's variable_id) contributes each element
+            elements = value if isinstance(value, list) else [value]
+            values.setdefault(key, set()).update(elements)
+
+    # pystac drops lists of maxcount or more values when serializing (default 25)
+    return pystac.Summaries(
+        {key: sorted(vals, key=str) for key, vals in sorted(values.items())},
+        maxcount=MAX_SUMMARY_VALUES,
+    )
+
+
 def load_direct(collection, dsn):
     """Load a collection and its items directly into pgSTAC via pypgstac bulk loader.
 
@@ -104,12 +154,14 @@ def load_direct(collection, dsn):
     from pypgstac.db import PgstacDB
     from pypgstac.load import Loader, Methods
 
+    items = list(collection.get_items())
+    collection.summaries = build_summaries(items)
+
     collection_dict = collection.to_dict()
     collection_dict["links"] = [
         l for l in collection_dict.get("links", []) if l.get("href")
     ]
 
-    items = list(collection.get_items())
     print(f"  Loading {len(items)} items directly into pgSTAC...")
 
     def _iter_items():

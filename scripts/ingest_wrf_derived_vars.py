@@ -180,6 +180,15 @@ def build_wrf_derived_vars_collection():
         var: WRF_VARIABLE_LABELS.get(var, var) for var in seen_variables
     }
     add_related_links(collection, WRF_RELATED_LINKS)
+    # These variables are computed by Cal-Adapt from the UCLA WRF output
+    collection.add_link(
+        pystac.Link(
+            rel="derived_from",
+            target="https://stac.cal-adapt.org/collections/wrf-ucla",
+            media_type="application/json",
+            title="WRF",
+        )
+    )
     return collection
 
 
