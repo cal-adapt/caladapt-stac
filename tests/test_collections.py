@@ -221,6 +221,32 @@ class TestBuildWrfUclaCollection:
     def test_metadata(self, _):
         _check_metadata(build_wrf_ucla_collection(), "wrf-ucla")
 
+    @patch(
+        "scripts.ingest_wrf_ucla.list_zarr_stores",
+        return_value=[
+            "wrf/ucla/miroc6/historical/day/t2/d03/",
+            "wrf/ucla/miroc6/ssp370/day/t2/d03/",
+            "wrf/ucla/era5/historical/day/t2/d03/",
+            "wrf/ucla/era5/historical/day/etrans_sfc/d03/",
+            "wrf/ucla/era5/reanalysis/day/t2/d03/",
+        ],
+    )
+    def test_item_dates(self, _):
+        dates = {
+            item.id: (
+                item.properties["start_datetime"][:10],
+                item.properties["end_datetime"][:10],
+            )
+            for item in build_wrf_ucla_collection().get_items()
+        }
+        assert dates == {
+            "wrf-ucla-miroc6-historical-day-t2-d03": ("1980-09-01", "2014-08-31"),
+            "wrf-ucla-miroc6-ssp370-day-t2-d03": ("2014-09-01", "2100-08-31"),
+            "wrf-ucla-era5-historical-day-t2-d03": ("1950-09-01", "2021-08-31"),
+            "wrf-ucla-era5-historical-day-etrans_sfc-d03": ("1980-09-01", "2014-08-31"),
+            "wrf-ucla-era5-reanalysis-day-t2-d03": ("1980-09-01", "2020-08-31"),
+        }
+
 
 class TestBuildPvCollection:
     @patch("scripts.ingest_ren.list_zarr_stores", return_value=[])

@@ -28,9 +28,9 @@ lwp,Liquid water path
 lwupb,Instantaneous upwelling longwave flux at bottom
 lwupbc,Instantaneous upwelling clear sky longwave flux at bottom
 noaa_heat_index_derived,NOAA heat index
-p,Air pressure
+p,Perturbation pressure (3D)
 pblh,Planetary boundary layer height
-ph,Geopotential height perturbation
+ph,Perturbation geopotential (3D)
 prec,Precipitation (total)
 prec_c,Precipitation (convective only)
 prec_max,Maximum precipitation
@@ -64,7 +64,7 @@ swdnb,Instantaneous downwelling shortwave flux at bottom
 swdnbc,Instantaneous downwelling clear sky shortwave flux at bottom
 swupb,Instantaneous upwelling shortwave flux at bottom
 swupbc,Instantaneous upwelling clear sky shortwave flux at bottom
-t,Air temperature
+t,Perturbation potential temperature (3D)
 t2,Air temperature at 2m
 t2max,Maximum air temperature at 2m
 t2max_99pctl,99th percentile of daily maximum temperature at 2m
@@ -75,11 +75,13 @@ tsk,Surface skin temperature
 tskin,Surface skin temperature
 TX99p,Days with max temperature > 99th percentile
 TX99pd,Change in days with max temperature > 99th percentile
-u,Zonal wind component at 10m
-u10,West-East component of wind at 10m
+u,X component of wind (3D)
+u10,X component of wind at 10m (relative to the model grid)
+u10_earth,West-East component of wind at 10m
 uv10,U and V wind components at 10m
-v,Meridional wind component at 10m
-v10,North-South component of wind at 10m
+v,Y component of wind (3D)
+v10,Y component of wind at 10m (relative to the model grid)
+v10_earth,North-South component of wind at 10m
 wind_direction_derived,Wind direction at 10m
 wind_speed_derived,Wind speed at 10m
 wspd10max,Maximum wind speed at 10m

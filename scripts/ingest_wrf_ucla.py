@@ -47,22 +47,30 @@ from scripts.utils import (
 # UCLA source_ids (as they appear in S3 paths) without a-priori bias adjustment
 UCLA_NON_BA_SOURCE_IDS = {"fgoals-g3", "cnrm-esm2-1", "cesm2", "ensmean"}
 
+# The runs start on September 1 and end on August 31
+HISTORICAL_DATE_RANGE = (
+    datetime(1980, 9, 1, tzinfo=timezone.utc),
+    datetime(2014, 8, 31, tzinfo=timezone.utc),
+)
+SSP_DATE_RANGE = (
+    datetime(2014, 9, 1, tzinfo=timezone.utc),
+    datetime(2100, 8, 31, tzinfo=timezone.utc),
+)
 EXPERIMENT_DATE_RANGES = {
+    "historical": HISTORICAL_DATE_RANGE,
+    "ssp245": SSP_DATE_RANGE,
+    "ssp370": SSP_DATE_RANGE,
+    "ssp585": SSP_DATE_RANGE,
+}
+# ERA5 has two runs with their own dates
+ERA5_DATE_RANGES = {
     "historical": (
-        datetime(1980, 1, 1, tzinfo=timezone.utc),
-        datetime(2014, 12, 31, tzinfo=timezone.utc),
+        datetime(1950, 9, 1, tzinfo=timezone.utc),
+        datetime(2021, 8, 31, tzinfo=timezone.utc),
     ),
-    "ssp245": (
-        datetime(2015, 1, 1, tzinfo=timezone.utc),
-        datetime(2100, 12, 31, tzinfo=timezone.utc),
-    ),
-    "ssp370": (
-        datetime(2015, 1, 1, tzinfo=timezone.utc),
-        datetime(2100, 12, 31, tzinfo=timezone.utc),
-    ),
-    "ssp585": (
-        datetime(2015, 1, 1, tzinfo=timezone.utc),
-        datetime(2100, 12, 31, tzinfo=timezone.utc),
+    "reanalysis": (
+        datetime(1980, 9, 1, tzinfo=timezone.utc),
+        datetime(2020, 8, 31, tzinfo=timezone.utc),
     ),
 }
 
@@ -142,8 +150,8 @@ def build_wrf_ucla_collection():
             temporal=pystac.TemporalExtent(
                 intervals=[
                     [
-                        datetime(1980, 1, 1, tzinfo=timezone.utc),
-                        datetime(2100, 12, 31, tzinfo=timezone.utc),
+                        ERA5_DATE_RANGES["historical"][0],
+                        SSP_DATE_RANGE[1],
                     ]
                 ]
             ),
@@ -184,13 +192,18 @@ def build_wrf_ucla_collection():
         seen_variables.add(variable_id)
         item_id = f"wrf-ucla-{source_id}-{experiment_id}-{table_id}-{variable_id}-{grid_label}"
 
-        start_dt, end_dt = EXPERIMENT_DATE_RANGES.get(
-            experiment_id,
-            (
-                datetime(1980, 1, 1, tzinfo=timezone.utc),
-                datetime(2100, 12, 31, tzinfo=timezone.utc),
-            ),
+        date_ranges = (
+            ERA5_DATE_RANGES if source_id == "era5" else EXPERIMENT_DATE_RANGES
         )
+        start_dt, end_dt = date_ranges[experiment_id]
+        # This one ERA5 variable covers fewer years than the rest of its run
+        if (source_id, experiment_id, variable_id, grid_label) == (
+            "era5",
+            "historical",
+            "etrans_sfc",
+            "d03",
+        ):
+            start_dt, end_dt = HISTORICAL_DATE_RANGE
 
         bbox = WRF_UCLA_GRID_BBOXES.get(grid_label, WRF_UCLA_GRID_BBOXES["d02"])
         props = {
